@@ -4,6 +4,7 @@ import requests
 import ollama
 from huggingface_hub import InferenceClient
 from dotenv import load_dotenv
+from datetime import datetime
 
 # ---------------------------------
 # Load Environment Variables
@@ -30,6 +31,22 @@ requirements = prompt_data.get("requirements", {})
 model = selection["selected_model"]["name"]
 
 print(f"\nExecuting model: {model}\n")
+# Capture any textual output produced by the model (printed to terminal)
+model_text_output = ""
+
+
+def log(msg: str):
+    """Print and capture runtime textual output for inclusion in the JSON summary."""
+    global model_text_output
+    try:
+        text = str(msg)
+    except Exception:
+        text = repr(msg)
+    print(text)
+    if model_text_output:
+        model_text_output += "\n" + text
+    else:
+        model_text_output = text
 
 # =====================================================
 # PRESENTON
@@ -70,43 +87,44 @@ if model == "presenton":
 
             result = response.json()
 
-            download_url = result["path"]
+            download_url = result.get("path")
 
-            ppt = requests.get(download_url)
+            if download_url:
+                ppt = requests.get(download_url)
 
-            output_file = os.path.join(
-                "outputs",
-                "presentation.pptx"
-            )
+                output_file = os.path.join(
+                    "outputs",
+                    "presentation.pptx"
+                )
 
-            with open(output_file, "wb") as f:
-                f.write(ppt.content)
+                with open(output_file, "wb") as f:
+                    f.write(ppt.content)
 
-            print("Presentation downloaded successfully!")
-            print(f"Saved at: {output_file}")
+                log("Presentation downloaded successfully!")
+                log(f"Saved at: {output_file}")
 
             if "presentation_id" in result:
-                print("Presentation ID:", result["presentation_id"])
+                log("Presentation ID: " + str(result["presentation_id"]))
 
             if "edit_path" in result:
-                print("Edit URL:", result["edit_path"])
+                log("Edit URL: " + str(result["edit_path"]))
 
             if "credits_consumed" in result:
-                print("Credits Consumed:", result["credits_consumed"])
+                log("Credits Consumed: " + str(result["credits_consumed"]))
 
         elif response.status_code in [401, 402, 403, 429]:
 
-            print("Presenton API exhausted or access denied.")
+            log("Presenton API exhausted or access denied.")
 
         else:
 
-            print("Presenton API Error")
-            print("Status Code:", response.status_code)
-            print(response.text)
+            log("Presenton API Error")
+            log("Status Code: " + str(response.status_code))
+            log(response.text)
 
     except requests.exceptions.RequestException:
 
-        print("Unable to connect to Presenton API.")
+        log("Unable to connect to Presenton API.")
 
 
 # =====================================================
@@ -139,8 +157,8 @@ elif model == "black-forest-labs/FLUX.1-dev":
 
         image.save(output_file)
 
-        print("Image generated successfully!")
-        print(f"Saved at: {output_file}")
+        log("Image generated successfully!")
+        log(f"Saved at: {output_file}")
 
     except Exception as e:
 
@@ -155,13 +173,12 @@ elif model == "black-forest-labs/FLUX.1-dev":
             "unauthorized" in message or
             "payment" in message
         ):
-
-            print("Hugging Face API exhausted or access denied.")
+            log("Hugging Face API exhausted or access denied.")
 
         else:
 
-            print("Image generation failed.")
-            print(e)
+            log("Image generation failed.")
+            log(e)
 
 
 # =====================================================
@@ -182,8 +199,15 @@ elif model == "granite4.1:3b":
             ]
         )
 
-        print("\n===== MODEL OUTPUT =====\n")
-        print(response["message"]["content"])
+        got = response["message"].get("content", "")
+        if got:
+            if model_text_output:
+                model_text_output += "\n" + got
+            else:
+                model_text_output = got
+
+        log("\n===== MODEL OUTPUT =====\n")
+        log(got)
 
     except Exception:
 
@@ -208,8 +232,15 @@ elif model == "granite3.1-moe:3b":
             ]
         )
 
-        print("\n===== MODEL OUTPUT =====\n")
-        print(response["message"]["content"])
+        got = response["message"].get("content", "")
+        if got:
+            if model_text_output:
+                model_text_output += "\n" + got
+            else:
+                model_text_output = got
+
+        log("\n===== MODEL OUTPUT =====\n")
+        log(got)
 
     except Exception:
 
@@ -224,17 +255,15 @@ else:
 
     print(f"Unsupported model: {model}")
 # ---------------------------------
-# Write JSON summary of the run
+# Write JSON summary of the run (outside of `outputs`)
 # ---------------------------------
 try:
+    # collect any files produced in the outputs directory
     generated_files = []
-    possible_files = [
-        os.path.join("outputs", "generated_image.png"),
-        os.path.join("outputs", "presentation.pptx")
-    ]
-    for p in possible_files:
-        if os.path.exists(p):
-            generated_files.append(p)
+    for root, dirs, files in os.walk("outputs"):
+        for fname in files:
+            rel_path = os.path.join(root, fname)
+            generated_files.append(rel_path)
 
     result = {
         "optimized_prompt": prompt,
@@ -243,14 +272,23 @@ try:
         "temperature_used": prompt_data.get("temperature_used", 0.9),
         "generated_output": {
             "type": "file",
-            "files": generated_files
+            "files": generated_files,
+            "text": model_text_output
         }
     }
 
-    output_json = os.path.join("outputs", "generated_result.json")
+    # place the JSON outside of the outputs folder (repo root)
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    output_json = os.path.join(repo_root, "generated_result.json")
+
+    # avoid overwriting an existing generated_result.json
+    if os.path.exists(output_json):
+        timestamp = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+        output_json = os.path.join(repo_root, f"generated_result_{timestamp}.json")
+
     with open(output_json, "w", encoding="utf-8") as jf:
         json.dump(result, jf, ensure_ascii=False, indent=2)
 
-    print(f"Run summary written to: {output_json}")
+    log(f"Run summary written to: {output_json}")
 except Exception as e:
-    print("Failed to write run summary:", str(e))
+    log("Failed to write run summary: " + str(e))
