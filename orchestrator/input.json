@@ -1,0 +1,22 @@
+{
+    "original_prompt": "Generate a realistic image of a futuristic smart city at sunset with flying cars, green skyscrapers, drones delivering packages, and people walking through illuminated parks.",
+
+    "document_text": "",
+
+    "requirements": {
+        "task": "image_generation",
+        "style": "realistic",
+        "resolution": "1024x1024",
+        "output_format": "png"
+    },
+
+    "metadata": {
+        "file_count": 0,
+        "total_characters": 0,
+        "pages": 0,
+        "tables": 0,
+        "document_elements": 0,
+
+        "documents": []
+    }
+}
