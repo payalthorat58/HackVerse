@@ -1,0 +1,17 @@
+{
+    "task": "summarization",
+    "selected_model": {
+        "name": "granite3.1-moe:3b",
+        "provider": "ollama",
+        "type": "text",
+        "max_context": 128000,
+        "supports_privacy": true,
+        "supports_compliance": true,
+        "reasoning_level": "high"
+    },
+    "model_score": 3.4,
+    "all_scores": {
+        "granite4.1:3b": 3.05,
+        "granite3.1-moe:3b": 3.4
+    }
+}

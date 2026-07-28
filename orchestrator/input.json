@@ -1,22 +1,27 @@
 {
-    "original_prompt": "Generate a realistic image of a futuristic smart city at sunset with flying cars, green skyscrapers, drones delivering packages, and people walking through illuminated parks.",
+    "original_prompt": "Summarize the following document into concise bullet points.",
 
-    "document_text": "",
+    "document_text": "Artificial Intelligence (AI) is rapidly transforming industries across the globe. In healthcare, AI enables disease prediction, medical image analysis, personalized treatment recommendations, and drug discovery. Hospitals use AI-powered systems for patient scheduling, resource optimization, and administrative automation. In finance, AI is applied for fraud detection, algorithmic trading, risk assessment, and customer support through chatbots. Despite these benefits, AI adoption raises concerns about data privacy, algorithmic bias, transparency, and regulatory compliance. Organizations must balance innovation with responsible AI practices to ensure fairness, security, and trust.",
 
     "requirements": {
-        "task": "image_generation",
-        "style": "realistic",
-        "resolution": "1024x1024",
-        "output_format": "png"
+        "task": "summarization",
+        "summary_type": "bullet_points",
+        "max_points": 6,
+        "tone": "professional",
+        "output_format": "text"
     },
 
     "metadata": {
-        "file_count": 0,
-        "total_characters": 0,
-        "pages": 0,
+        "file_count": 1,
+        "total_characters": 842,
+        "pages": 3,
         "tables": 0,
-        "document_elements": 0,
-
-        "documents": []
+        "document_elements": 4,
+        "documents": [
+            {
+                "filename": "AI_Industry_Report.pdf",
+                "type": "pdf"
+            }
+        ]
     }
 }

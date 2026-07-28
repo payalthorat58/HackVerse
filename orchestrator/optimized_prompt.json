@@ -1,0 +1,24 @@
+{
+    "optimized_prompt": "**Optimized Prompt:**\n\nSummarize the provided document on Artificial Intelligence (AI) across healthcare and finance sectors into a concise list of up to six professional bullet points, addressing both the transformative applications and the associated concerns regarding data privacy, bias, transparency, and regulatory compliance. Ensure the summary captures the balance between innovation and responsible AI practices while maintaining clarity and precision.",
+    "document_text": "Artificial Intelligence (AI) is rapidly transforming industries across the globe. In healthcare, AI enables disease prediction, medical image analysis, personalized treatment recommendations, and drug discovery. Hospitals use AI-powered systems for patient scheduling, resource optimization, and administrative automation. In finance, AI is applied for fraud detection, algorithmic trading, risk assessment, and customer support through chatbots. Despite these benefits, AI adoption raises concerns about data privacy, algorithmic bias, transparency, and regulatory compliance. Organizations must balance innovation with responsible AI practices to ensure fairness, security, and trust.",
+    "requirements": {
+        "task": "summarization",
+        "summary_type": "bullet_points",
+        "max_points": 6,
+        "tone": "professional",
+        "output_format": "text"
+    },
+    "metadata": {
+        "file_count": 1,
+        "total_characters": 842,
+        "pages": 3,
+        "tables": 0,
+        "document_elements": 4,
+        "documents": [
+            {
+                "filename": "AI_Industry_Report.pdf",
+                "type": "pdf"
+            }
+        ]
+    }
+}
