@@ -223,3 +223,34 @@ elif model == "granite3.1-moe:3b":
 else:
 
     print(f"Unsupported model: {model}")
+# ---------------------------------
+# Write JSON summary of the run
+# ---------------------------------
+try:
+    generated_files = []
+    possible_files = [
+        os.path.join("outputs", "generated_image.png"),
+        os.path.join("outputs", "presentation.pptx")
+    ]
+    for p in possible_files:
+        if os.path.exists(p):
+            generated_files.append(p)
+
+    result = {
+        "optimized_prompt": prompt,
+        "selected_model": model,
+        "task_style": prompt_data.get("task_style", "creative"),
+        "temperature_used": prompt_data.get("temperature_used", 0.9),
+        "generated_output": {
+            "type": "file",
+            "files": generated_files
+        }
+    }
+
+    output_json = os.path.join("outputs", "generated_result.json")
+    with open(output_json, "w", encoding="utf-8") as jf:
+        json.dump(result, jf, ensure_ascii=False, indent=2)
+
+    print(f"Run summary written to: {output_json}")
+except Exception as e:
+    print("Failed to write run summary:", str(e))
